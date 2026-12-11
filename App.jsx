@@ -69,14 +69,15 @@ function Logo() {
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const links = [
-    { name: "Home", path: "/" 
-    { name: "About", path: "/about" },
-    { name: "Skills", path: "/skills" },
-    { name: "Projects", path: "/projects" },
-    { name: "Services", path: "/services" },
-    { name: "Contact", path: "/contact" }
-  ];
+
+const links = [
+  { name: "Home", path: "/" },
+  { name: "About", path: "/about" },
+  { name: "Skills", path: "/skills" },
+  { name: "Projects", path: "/projects" },
+  { name: "Services", path: "/services" },
+  { name: "Contact", path: "/contact" }
+];
 
   return (
     <header className="navbar">
