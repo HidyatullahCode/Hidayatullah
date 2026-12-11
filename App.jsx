@@ -70,7 +70,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
-    { name: "Home", path: "/" },
+    { name: "Home", path: "/" 
     { name: "About", path: "/about" },
     { name: "Skills", path: "/skills" },
     { name: "Projects", path: "/projects" },
@@ -425,6 +425,8 @@ function Services() {
   );
 }
 
+
+
 function Contact() {
   const [form, setForm] = useState({
     name: "",
@@ -433,6 +435,7 @@ function Contact() {
   });
 
   const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
 
   function handleChange(e) {
     setForm({
@@ -443,10 +446,14 @@ function Contact() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setStatus("Sending...");
+
+    if (sending) return;
+
+    setSending(true);
+    setStatus("Sending your message...");
 
     try {
-      const response = await fetch("http://localhost:5000/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -457,15 +464,26 @@ function Contact() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Could not send message.");
+        throw new Error(
+          data.message || "Unable to send your message."
+        );
       }
 
-      setStatus("Message received successfully!");
-      setForm({ name: "", email: "", message: "" });
+      setStatus("Your message was sent successfully!");
+
+      setForm({
+        name: "",
+        email: "",
+        message: ""
+      });
+
     } catch (error) {
       setStatus(
-        "Could not connect to the server. Please start the backend."
+        error.message || "Something went wrong. Please try again."
       );
+
+    } finally {
+      setSending(false);
     }
   }
 
@@ -544,8 +562,13 @@ function Contact() {
             required
           />
 
-          <button type="submit" className="btn-primary">
-            Send Message <Send size={17} />
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={sending}
+          >
+            {sending ? "Sending..." : "Send Message"}
+            <Send size={17} />
           </button>
 
           {status && <p className="form-status">{status}</p>}
@@ -554,6 +577,141 @@ function Contact() {
     </main>
   );
 }
+
+
+
+
+
+
+// function Contact() {
+//   const [form, setForm] = useState({
+//     name: "",
+//     email: "",
+//     message: ""
+//   });
+
+//   const [status, setStatus] = useState("");
+
+//   function handleChange(e) {
+//     setForm({
+//       ...form,
+//       [e.target.name]: e.target.value
+//     });
+//   }
+
+//   async function handleSubmit(e) {
+//     e.preventDefault();
+//     setStatus("Sending...");
+
+//     try {
+//       const response = await fetch("http://localhost:5000/api/contact", {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json"
+//         },
+//         body: JSON.stringify(form)
+//       });
+
+//       const data = await response.json();
+
+//       if (!response.ok) {
+//         throw new Error(data.message || "Could not send message.");
+//       }
+
+//       setStatus("Message received successfully!");
+//       setForm({ name: "", email: "", message: "" });
+//     } catch (error) {
+//       setStatus(
+//         "Could not connect to the server. Please start the backend."
+//       );
+//     }
+//   }
+
+//   return (
+//     <main className="page container">
+//       <PageHeading
+//         label="GET IN TOUCH"
+//         title="Let's talk about your idea."
+//         description="Have a question or project idea? Send me a message."
+//       />
+
+//       <div className="contact-grid">
+//         <div className="contact-info">
+//           <h2>Let's connect.</h2>
+//           <p>
+//             I am open to learning, collaboration and new opportunities.
+//           </p>
+
+//           <a href={`mailto:${personal.email}`} className="contact-detail">
+//             <Mail />
+//             <span>
+//               <small>EMAIL</small>
+//               {personal.email}
+//             </span>
+//           </a>
+
+//           <a
+//             href={personal.github}
+//             target="_blank"
+//             rel="noreferrer"
+//             className="contact-detail"
+//           >
+//             <Github />
+//             <span>
+//               <small>GITHUB</small>
+//               HidyatullahCode
+//             </span>
+//           </a>
+
+//           <div className="contact-detail">
+//             <MapPin />
+//             <span>
+//               <small>LOCATION</small>
+//               {personal.location}
+//             </span>
+//           </div>
+//         </div>
+
+//         <form className="contact-form" onSubmit={handleSubmit}>
+//           <label>Your Name</label>
+//           <input
+//             name="name"
+//             value={form.name}
+//             onChange={handleChange}
+//             placeholder="Enter your name"
+//             required
+//           />
+
+//           <label>Your Email</label>
+//           <input
+//             type="email"
+//             name="email"
+//             value={form.email}
+//             onChange={handleChange}
+//             placeholder="Enter your email"
+//             required
+//           />
+
+//           <label>Your Message</label>
+//           <textarea
+//             name="message"
+//             value={form.message}
+//             onChange={handleChange}
+//             placeholder="Write your message..."
+//             rows="5"
+//             required
+//           />
+
+//           <button type="submit" className="btn-primary">
+//             Send Message <Send size={17} />
+//           </button>
+
+//           {status && <p className="form-status">{status}</p>}
+//         </form>
+//       </div>
+//     </main>
+//   );
+// }
 
 function NotFound() {
   return (
