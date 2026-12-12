@@ -426,93 +426,8 @@ function Services() {
   );
 }
 
+
 function Contact() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: ""
-  });
-
-  const [status, setStatus] = useState("");
-  const [sending, setSending] = useState(false);
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((previousForm) => ({
-      ...previousForm,
-      [name]: value
-    }));
-  }
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    if (sending) return;
-
-    const name = form.name.trim();
-    const email = form.email.trim();
-    const message = form.message.trim();
-
-    if (!name || !email || !message) {
-      setStatus("Please complete all fields.");
-      return;
-    }
-
-    setSending(true);
-    setStatus("Sending your message...");
-
-    try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/hidyatullah602@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            _replyto: email,
-            message,
-            _subject: "New Message From Hidayatullah's Portfolio"
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      const accepted =
-        data.success === true ||
-        data.success === "true";
-
-      if (!response.ok || !accepted) {
-        throw new Error(
-          data.message || "The message could not be submitted."
-        );
-      }
-
-      setStatus(
-        "Your message was submitted successfully. Thank you!"
-      );
-
-      setForm({
-        name: "",
-        email: "",
-        message: ""
-      });
-
-    } catch (error) {
-      setStatus(
-        error.message || "Unable to send your message. Please try again."
-      );
-
-    } finally {
-      setSending(false);
-    }
-  }
-
   return (
     <main className="page container">
       <PageHeading
@@ -564,15 +479,20 @@ function Contact() {
 
         <form
           className="contact-form"
-          onSubmit={handleSubmit}
+          action="https://formsubmit.co/hidyatullah602@gmail.com"
+          method="POST"
         >
+          <input
+            type="hidden"
+            name="_subject"
+            value="New Contact Message - Portfolio"
+          />
+
           <label htmlFor="contact-name">Your Name</label>
           <input
             id="contact-name"
             type="text"
             name="name"
-            value={form.name}
-            onChange={handleChange}
             placeholder="Enter your name"
             required
           />
@@ -582,8 +502,6 @@ function Contact() {
             id="contact-email"
             type="email"
             name="email"
-            value={form.email}
-            onChange={handleChange}
             placeholder="Enter your email"
             required
           />
@@ -592,8 +510,6 @@ function Contact() {
           <textarea
             id="contact-message"
             name="message"
-            value={form.message}
-            onChange={handleChange}
             placeholder="Write your message..."
             rows="5"
             required
@@ -602,21 +518,10 @@ function Contact() {
           <button
             type="submit"
             className="btn-primary"
-            disabled={sending}
           >
-            {sending ? "Sending..." : "Send Message"}
+            Send Message
             <Send size={17} />
           </button>
-
-          {status && (
-            <p
-              className="form-status"
-              role="status"
-              aria-live="polite"
-            >
-              {status}
-            </p>
-          )}
         </form>
       </div>
     </main>
