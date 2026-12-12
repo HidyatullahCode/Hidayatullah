@@ -425,9 +425,6 @@ function Services() {
     </main>
   );
 }
-
-
-
 function Contact() {
   const [form, setForm] = useState({
     name: "",
@@ -439,10 +436,12 @@ function Contact() {
   const [sending, setSending] = useState(false);
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value
+    }));
   }
 
   async function handleSubmit(e) {
@@ -454,19 +453,33 @@ function Contact() {
     setStatus("Sending your message...");
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(form)
-      });
+      const response = await fetch(
+        "https://formsubmit.co/ajax/hidyatullah602@gmail.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            _replyto: form.email.trim(),
+            message: form.message.trim(),
+            _subject: "New Contact Message - Portfolio"
+          })
+        }
+      );
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success === false ||
+        data.success === "false"
+      ) {
         throw new Error(
-          data.message || "Unable to send your message."
+          data.message || "Your message could not be sent. Please try again."
         );
       }
 
@@ -499,11 +512,15 @@ function Contact() {
       <div className="contact-grid">
         <div className="contact-info">
           <h2>Let's connect.</h2>
+
           <p>
             I am open to learning, collaboration and new opportunities.
           </p>
 
-          <a href={`mailto:${personal.email}`} className="contact-detail">
+          <a
+            href={`mailto:${personal.email}`}
+            className="contact-detail"
+          >
             <Mail />
             <span>
               <small>EMAIL</small>
@@ -533,9 +550,14 @@ function Contact() {
           </div>
         </div>
 
-        <form className="contact-form" onSubmit={handleSubmit}>
-          <label>Your Name</label>
+        <form
+          className="contact-form"
+          onSubmit={handleSubmit}
+        >
+          <label htmlFor="contact-name">Your Name</label>
           <input
+            id="contact-name"
+            type="text"
             name="name"
             value={form.name}
             onChange={handleChange}
@@ -543,8 +565,9 @@ function Contact() {
             required
           />
 
-          <label>Your Email</label>
+          <label htmlFor="contact-email">Your Email</label>
           <input
+            id="contact-email"
             type="email"
             name="email"
             value={form.email}
@@ -553,8 +576,9 @@ function Contact() {
             required
           />
 
-          <label>Your Message</label>
+          <label htmlFor="contact-message">Your Message</label>
           <textarea
+            id="contact-message"
             name="message"
             value={form.message}
             onChange={handleChange}
@@ -572,13 +596,20 @@ function Contact() {
             <Send size={17} />
           </button>
 
-          {status && <p className="form-status">{status}</p>}
+          {status && (
+            <p
+              className="form-status"
+              role="status"
+              aria-live="polite"
+            >
+              {status}
+            </p>
+          )}
         </form>
       </div>
     </main>
   );
 }
-
 function NotFound() {
   return (
     <main className="page container not-found">
