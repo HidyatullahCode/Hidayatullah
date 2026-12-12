@@ -425,6 +425,7 @@ function Services() {
     </main>
   );
 }
+
 function Contact() {
   const [form, setForm] = useState({
     name: "",
@@ -449,6 +450,15 @@ function Contact() {
 
     if (sending) return;
 
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus("Please fill in all fields.");
+      return;
+    }
+
     setSending(true);
     setStatus("Sending your message...");
 
@@ -462,28 +472,38 @@ function Contact() {
             "Accept": "application/json"
           },
           body: JSON.stringify({
-            name: form.name.trim(),
-            email: form.email.trim(),
-            _replyto: form.email.trim(),
-            message: form.message.trim(),
+            name: name,
+            email: email,
+            _replyto: email,
+            message: message,
             _subject: "New Contact Message - Portfolio"
           })
         }
       );
 
-      const data = await response.json();
+      let data;
 
-      if (
-        !response.ok ||
-        data.success === false ||
-        data.success === "false"
-      ) {
+      try {
+        data = await response.json();
+      } catch {
         throw new Error(
-          data.message || "Your message could not be sent. Please try again."
+          "The email service returned an invalid response."
         );
       }
 
-      setStatus("Your message was sent successfully!");
+      // FormSubmit may return success as a string.
+      // Only accept an explicit successful response.
+      if (
+        !response.ok ||
+        String(data.success).toLowerCase() !== "true"
+      ) {
+        throw new Error(
+          data.message ||
+          "Your message could not be submitted. Please try again."
+        );
+      }
+
+      setStatus("Your message has been submitted successfully!");
 
       setForm({
         name: "",
@@ -493,7 +513,8 @@ function Contact() {
 
     } catch (error) {
       setStatus(
-        error.message || "Something went wrong. Please try again."
+        error.message ||
+        "Something went wrong. Please try again."
       );
 
     } finally {
@@ -610,6 +631,7 @@ function Contact() {
     </main>
   );
 }
+
 function NotFound() {
   return (
     <main className="page container not-found">
