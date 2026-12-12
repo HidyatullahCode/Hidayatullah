@@ -427,7 +427,57 @@ function Services() {
 }
 
 
+
 function Contact() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    message: ""
+  });
+
+  const [status, setStatus] = useState("");
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    if (
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.message.trim()
+    ) {
+      setStatus("Please fill in all fields.");
+      return;
+    }
+
+    const subject = encodeURIComponent(
+      `New Contact Message from ${form.name}`
+    );
+
+    const body = encodeURIComponent(
+      `Name: ${form.name}\n` +
+      `Email: ${form.email}\n\n` +
+      `Message:\n${form.message}`
+    );
+
+    const emailLink =
+      `mailto:hidyatullah602@gmail.com?subject=${subject}&body=${body}`;
+
+    window.location.href = emailLink;
+
+    setStatus(
+      "Your email application should open. Please press Send to deliver your message."
+    );
+  }
+
   return (
     <main className="page container">
       <PageHeading
@@ -437,6 +487,7 @@ function Contact() {
       />
 
       <div className="contact-grid">
+
         <div className="contact-info">
           <h2>Let's connect.</h2>
 
@@ -445,7 +496,7 @@ function Contact() {
           </p>
 
           <a
-            href={`mailto:${personal.email}`}
+            href="mailto:hidyatullah602@gmail.com"
             className="contact-detail"
           >
             <Mail />
@@ -479,21 +530,16 @@ function Contact() {
 
         <form
           className="contact-form"
-          action="https://formsubmit.co/hidyatullah602@gmail.com"
-          method="POST"
+          onSubmit={handleSubmit}
         >
-          <input
-            type="hidden"
-            name="_subject"
-            value="New Contact Message - Portfolio"
-          />
-
           <label htmlFor="contact-name">Your Name</label>
           <input
             id="contact-name"
             type="text"
             name="name"
             placeholder="Enter your name"
+            value={form.name}
+            onChange={handleChange}
             required
           />
 
@@ -503,6 +549,8 @@ function Contact() {
             type="email"
             name="email"
             placeholder="Enter your email"
+            value={form.email}
+            onChange={handleChange}
             required
           />
 
@@ -512,6 +560,8 @@ function Contact() {
             name="message"
             placeholder="Write your message..."
             rows="5"
+            value={form.message}
+            onChange={handleChange}
             required
           />
 
@@ -522,11 +572,19 @@ function Contact() {
             Send Message
             <Send size={17} />
           </button>
+
+          {status && (
+            <p role="status" className="contact-status">
+              {status}
+            </p>
+          )}
         </form>
+
       </div>
     </main>
   );
 }
+
 
 function NotFound() {
   return (
