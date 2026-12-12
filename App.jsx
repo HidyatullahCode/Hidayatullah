@@ -455,7 +455,7 @@ function Contact() {
     const message = form.message.trim();
 
     if (!name || !email || !message) {
-      setStatus("Please fill in all fields.");
+      setStatus("Please complete all fields.");
       return;
     }
 
@@ -472,38 +472,30 @@ function Contact() {
             "Accept": "application/json"
           },
           body: JSON.stringify({
-            name: name,
-            email: email,
+            name,
+            email,
             _replyto: email,
-            message: message,
-            _subject: "New Contact Message - Portfolio"
+            message,
+            _subject: "New Message From Hidayatullah's Portfolio"
           })
         }
       );
 
-      let data;
+      const data = await response.json();
 
-      try {
-        data = await response.json();
-      } catch {
+      const accepted =
+        data.success === true ||
+        data.success === "true";
+
+      if (!response.ok || !accepted) {
         throw new Error(
-          "The email service returned an invalid response."
+          data.message || "The message could not be submitted."
         );
       }
 
-      // FormSubmit may return success as a string.
-      // Only accept an explicit successful response.
-      if (
-        !response.ok ||
-        String(data.success).toLowerCase() !== "true"
-      ) {
-        throw new Error(
-          data.message ||
-          "Your message could not be submitted. Please try again."
-        );
-      }
-
-      setStatus("Your message has been submitted successfully!");
+      setStatus(
+        "Your message was submitted successfully. Thank you!"
+      );
 
       setForm({
         name: "",
@@ -513,8 +505,7 @@ function Contact() {
 
     } catch (error) {
       setStatus(
-        error.message ||
-        "Something went wrong. Please try again."
+        error.message || "Unable to send your message. Please try again."
       );
 
     } finally {
